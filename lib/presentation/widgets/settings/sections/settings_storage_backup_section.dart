@@ -429,13 +429,13 @@ class SettingsAboutSection extends StatelessWidget {
       icon: Icons.info_outline_rounded,
       children: [
         SettingRow(
-          leading: const PrismLogoMark(size: 24),
+          leading: Image.asset('assets/icon/dark.png', width: 24, height: 24),
           title: 'Version',
-          subtitle: 'Prism Music $appVersion',
+          subtitle: 'ZHR Music $appVersion',
           trailing: const Icon(Icons.copy_rounded, size: PrismIconSize.sm),
           onTap: () {
             unawaited(
-              Clipboard.setData(ClipboardData(text: 'Prism Music $appVersion')),
+              Clipboard.setData(ClipboardData(text: 'ZHR Music $appVersion')),
             );
             showPrismToast(context, 'Version copied to clipboard');
           },
@@ -458,12 +458,12 @@ class SettingsAboutSection extends StatelessWidget {
         SettingRow(
           leading: const Icon(Icons.code_rounded),
           title: 'Source Code',
-          subtitle: 'GitHub repository (Jeswanth-009/Prism-Music)',
+          subtitle: 'GitHub repository (zahir-340/ZHR-Music)',
           trailing: const Icon(
             Icons.open_in_new_rounded,
             size: PrismIconSize.sm + 2,
           ),
-          onTap: () => onOpenUrl('https://github.com/Jeswanth-009/Prism-Music'),
+          onTap: () => onOpenUrl('https://github.com/zahir-340/ZHR-Music'),
         ),
         SettingRow(
           leading: const Icon(Icons.bug_report_outlined),
@@ -474,7 +474,7 @@ class SettingsAboutSection extends StatelessWidget {
             size: PrismIconSize.sm + 2,
           ),
           onTap: () =>
-              onOpenUrl('https://github.com/Jeswanth-009/Prism-Music/issues'),
+              onOpenUrl('https://github.com/zahir-340/ZHR-Music/issues'),
         ),
         SettingRow(
           leading: const Icon(Icons.description_outlined),
@@ -487,11 +487,11 @@ class SettingsAboutSection extends StatelessWidget {
           onTap: () {
             showLicensePage(
               context: context,
-              applicationName: 'Prism Music',
+              applicationName: 'ZHR Music',
               applicationVersion: appVersion,
               applicationIcon: const Padding(
                 padding: EdgeInsets.symmetric(vertical: PrismSpacing.sm),
-                child: PrismLogoMark(size: 54),
+                child: Image.asset('assets/icon/dark.png', width: 54, height: 54),
               ),
               applicationLegalese:
                   'Crafted with precision for private, offline-first music listening.',
