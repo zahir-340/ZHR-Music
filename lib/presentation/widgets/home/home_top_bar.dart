@@ -31,7 +31,7 @@ class HomeTopBar extends StatelessWidget {
         const SizedBox(width: PrismSpacing.sm),
         Expanded(
           child: Text(
-            'Prism Music',
+            'ZHR Music',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.titleMedium?.copyWith(fontFamily: 'serif'),
