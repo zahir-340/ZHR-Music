@@ -8,7 +8,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/di/injection.dart';
-import '../../core/services/app_update_service.dart';
 import '../../core/services/crash_reporting_service.dart';
 import '../../core/services/lastfm_service.dart';
 import '../../core/services/local_backup_service.dart';
@@ -21,7 +20,6 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/logger.dart';
 import '../../domain/entities/user_profile.dart';
 import '../theme/prism_theme.dart';
-import '../widgets/dialogs/prism_update_dialog.dart';
 import '../widgets/player/mini_player.dart';
 import '../widgets/prism/prism_dialog.dart';
 import '../widgets/prism/prism_glass_surface.dart';
@@ -57,7 +55,6 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _sharedBackupEnabled = false;
   int _prefetchLookahead = 1;
   String _appVersion = 'Loading...';
-  bool _isCheckingUpdate = false;
   BackupSnapshotInfo? _latestBackupInfo;
   String? _cacheUsageSubtitle;
   bool? _isBatteryOptimizationIgnored;
@@ -605,8 +602,6 @@ class _SettingsPageState extends State<SettingsPage> {
                   if (showAbout) ...[
                     SettingsAboutSection(
                       appVersion: _appVersion,
-                      isCheckingUpdate: _isCheckingUpdate,
-                      onCheckForUpdates: _manualCheckForUpdate,
                       onOpenUrl: _openUrl,
                     ),
                     const SizedBox(height: PrismSpacing.lg),
@@ -705,34 +700,6 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       ),
     );
-  }
-
-  Future<void> _manualCheckForUpdate() async {
-    setState(() => _isCheckingUpdate = true);
-    try {
-      final info = await AppUpdateService.instance.checkForUpdate(force: true);
-      if (!mounted) return;
-
-      if (info == null) {
-        showPrismToast(
-          context,
-          AppUpdateService.instance.lastCheckError ??
-              'Unable to check for updates. Please check your internet connection.',
-        );
-      } else if (info.hasUpdate) {
-        await PrismUpdateDialog.show(context, info);
-      } else {
-        final buildSuffix = info.currentBuildNumber > 0
-            ? '+${info.currentBuildNumber}'
-            : '';
-        showPrismToast(
-          context,
-          'You are on the latest version (v${info.currentVersion}$buildSuffix)',
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isCheckingUpdate = false);
-    }
   }
 
   Future<void> _openUrl(String urlString) async {
