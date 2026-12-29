@@ -4,7 +4,6 @@ import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/di/injection.dart';
-import '../../core/services/app_update_service.dart';
 import '../../core/services/chart_service.dart';
 import '../../core/services/curated_playlists.dart';
 import '../../core/services/daily_mix_service.dart';
@@ -29,7 +28,6 @@ import '../widgets/home/home_quick_picks_rail.dart';
 import '../widgets/home/home_sections_sheet.dart';
 import '../widgets/home/home_smart_rules_rail.dart';
 import '../widgets/home/home_top_bar.dart';
-import '../widgets/home/prism_update_capsule.dart';
 import '../widgets/prism/prism_daily_mix_card.dart';
 import '../widgets/prism/prism_media_card.dart';
 import '../widgets/prism/prism_section_header.dart';
@@ -67,7 +65,6 @@ class _HomeTabState extends State<HomeTab> with AutomaticKeepAliveClientMixin {
   bool _loading = true;
   bool _loadingRecs = false;
   String? _error;
-  AppUpdateInfo? _updateInfo;
 
   (List<Song>, List<Song>, List<Song>, List<Song>)? _dailyMixCacheKey;
   StreamSubscription<String>? _chartUpdates;
@@ -121,23 +118,6 @@ class _HomeTabState extends State<HomeTab> with AutomaticKeepAliveClientMixin {
     unawaited(_load());
     unawaited(_loadRecommendations());
     unawaited(_loadNewAlbums());
-    unawaited(_checkAppUpdate());
-  }
-
-  Future<void> _checkAppUpdate({bool force = false}) async {
-    try {
-      final info = await AppUpdateService.instance.checkForUpdate(force: force);
-      if (mounted) {
-        setState(() {
-          _updateInfo =
-              (info != null &&
-                  info.hasUpdate &&
-                  !AppUpdateService.instance.isDismissed(info.latestVersion))
-              ? info
-              : null;
-        });
-      }
-    } catch (_) {}
   }
 
   int _trendingGen = 0;
@@ -148,7 +128,6 @@ class _HomeTabState extends State<HomeTab> with AutomaticKeepAliveClientMixin {
     _load(refresh: true),
     _loadRecommendations(),
     _loadNewAlbums(),
-    _checkAppUpdate(force: true),
   ]);
 
   Future<void> _load({bool refresh = false}) async {
@@ -336,30 +315,7 @@ class _HomeTabState extends State<HomeTab> with AutomaticKeepAliveClientMixin {
                         ],
                       ),
                     ),
-                  SliverToBoxAdapter(
-                    child: ValueListenableBuilder<AppUpdateInfo?>(
-                      valueListenable: AppUpdateService.instance.latestUpdate,
-                      builder: (context, notifierInfo, _) {
-                        final effectiveUpdate = notifierInfo ?? _updateInfo;
-                        if (effectiveUpdate == null ||
-                            !effectiveUpdate.hasUpdate ||
-                            AppUpdateService.instance.isDismissed(
-                              effectiveUpdate.latestVersion,
-                            )) {
-                          return const SizedBox.shrink();
-                        }
-                        return PrismUpdateCapsule(
-                          updateInfo: effectiveUpdate,
-                          onDismiss: () {
-                            AppUpdateService.instance.dismissVersion(
-                              effectiveUpdate.latestVersion,
-                            );
-                            setState(() => _updateInfo = null);
-                          },
-                        );
-                      },
-                    ),
-                  ),
+
                 ];
 
                 for (final sectionId in sectionOrder) {
