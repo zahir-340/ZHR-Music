@@ -411,14 +411,10 @@ class SettingsAboutSection extends StatelessWidget {
   const SettingsAboutSection({
     super.key,
     required this.appVersion,
-    required this.isCheckingUpdate,
-    required this.onCheckForUpdates,
     required this.onOpenUrl,
   });
 
   final String appVersion;
-  final bool isCheckingUpdate;
-  final VoidCallback onCheckForUpdates;
   final ValueChanged<String> onOpenUrl;
 
   @override
@@ -439,21 +435,6 @@ class SettingsAboutSection extends StatelessWidget {
             );
             showPrismToast(context, 'Version copied to clipboard');
           },
-        ),
-        SettingRow(
-          leading: const Icon(Icons.system_update_rounded),
-          title: 'Check for Updates',
-          subtitle: isCheckingUpdate
-              ? 'Checking GitHub for updates...'
-              : 'Check if a newer version is available',
-          trailing: isCheckingUpdate
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.refresh_rounded, size: PrismIconSize.md),
-          onTap: isCheckingUpdate ? null : onCheckForUpdates,
         ),
         SettingRow(
           leading: const Icon(Icons.code_rounded),
