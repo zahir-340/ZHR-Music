@@ -15,10 +15,8 @@ import '../widgets/player/mini_player.dart';
 import '../widgets/prism/prism_artwork.dart';
 import '../widgets/common/adaptive_layout.dart';
 import '../widgets/common/offline_banner.dart';
-import '../widgets/dialogs/prism_update_dialog.dart';
 import '../../core/di/injection.dart';
 import '../../core/error/exceptions.dart';
-import '../../core/services/app_update_service.dart';
 import '../../core/services/stream_loader_service.dart';
 import '../../core/services/instance_health_service.dart';
 import '../../core/services/offline_mode_service.dart';
@@ -62,32 +60,23 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
+class _HomePageState extends State<HomePage> {
   late int _currentIndex;
   late final Set<int> _visitedTabs;
-  Timer? _updateCheckTimer;
-  bool _isUpdateDialogShowing = false;
   bool _showDesktopQueue = true;
   String? _lastDynamicColorSongId;
   StreamSubscription<void>? _offlineTransitionSub;
   StreamSubscription<GeoRestrictionException>? _geoRestrictionSub;
   StreamSubscription<ParsedDeepLink>? _deepLinkSub;
 
-  bool get _shouldCheckUpdates =>
-      widget.enableUpdateCheck ?? (widget.tabBuilders == null);
-
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _currentIndex = widget.initialIndex;
     _visitedTabs = {widget.initialIndex};
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_shouldCheckUpdates) {
-        _checkUpdateOnLaunch();
-        if (getIt.isRegistered<InstanceHealthService>()) {
-          getIt<InstanceHealthService>().startBackgroundHealthProbes();
-        }
+      if (getIt.isRegistered<InstanceHealthService>()) {
+        getIt<InstanceHealthService>().startBackgroundHealthProbes();
       }
     });
 
@@ -171,49 +160,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     if (_deepLinkSub != null) unawaited(_deepLinkSub!.cancel());
     if (_offlineTransitionSub != null)
       unawaited(_offlineTransitionSub!.cancel());
     if (_geoRestrictionSub != null) unawaited(_geoRestrictionSub!.cancel());
-    _updateCheckTimer?.cancel();
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _shouldCheckUpdates) {
-      AppUpdateService.instance.onAppResumedAfterInstall();
-      _checkUpdateOnLaunch(delay: const Duration(milliseconds: 600));
-    }
-  }
-
-  void _checkUpdateOnLaunch({
-    Duration delay = const Duration(milliseconds: 1500),
-  }) {
-    if (!mounted || !_shouldCheckUpdates || _isUpdateDialogShowing) return;
-    _updateCheckTimer?.cancel();
-    _updateCheckTimer = Timer(delay, () async {
-      if (!mounted || _isUpdateDialogShowing) return;
-
-      final info = await AppUpdateService.instance.checkForUpdate();
-      if (!mounted ||
-          info == null ||
-          !info.hasUpdate ||
-          _isUpdateDialogShowing) {
-        return;
-      }
-
-      // Do not show if dismissed in this app session
-      if (AppUpdateService.instance.isDismissed(info.latestVersion)) return;
-
-      _isUpdateDialogShowing = true;
-      try {
-        await PrismUpdateDialog.show(context, info);
-      } finally {
-        _isUpdateDialogShowing = false;
-      }
-    });
   }
 
   void _onTabSelect(int index) {
