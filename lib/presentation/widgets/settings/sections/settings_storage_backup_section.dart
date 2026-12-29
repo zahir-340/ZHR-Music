@@ -9,7 +9,6 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../domain/entities/song.dart';
 import '../../../pages/downloads_page.dart';
 import '../../../theme/prism_theme.dart';
-import '../../prism/prism_artwork.dart';
 import '../../prism/prism_sheet.dart';
 import '../about_diagnostics_sheet.dart';
 import '../portable_backup_sheet.dart';
@@ -470,7 +469,7 @@ class SettingsAboutSection extends StatelessWidget {
               context: context,
               applicationName: 'ZHR Music',
               applicationVersion: appVersion,
-              applicationIcon: const Padding(
+              applicationIcon: Padding(
                 padding: EdgeInsets.symmetric(vertical: PrismSpacing.sm),
                 child: Image.asset('assets/icon/dark.png', width: 54, height: 54),
               ),
