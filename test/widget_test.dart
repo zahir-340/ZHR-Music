@@ -1,3 +1,4 @@
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_music/presentation/pages/home_tab.dart';
 
@@ -13,6 +14,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byType(HomeTab), findsOneWidget);
-    expect(find.text('Prism Music'), findsOneWidget);
+    expect(find.text('ZHR Music'), findsOneWidget);
   });
 }
